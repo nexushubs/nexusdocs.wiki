@@ -1,6 +1,6 @@
 ## 简介
 
-GSI - General Storage Service，通用存储服务目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务。
+General Storage Service (GSS)，通用存储服务目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务。
 
 ## 需求
 
