@@ -44,7 +44,9 @@ General Storage Service (GSS)，通用存储服务目的在于实现一个可使
 
 文件资源在应用内部可使用URI来定位，格式如下：
 
+```
 gss://<server>/<namespace>/<file.fileId>.<file.extension>[?ver=<file.version>]
+```
 （其中ver参数为可选，若没有则指定isCurrent字段的版本）
 
 或使用对象：
