@@ -1,6 +1,6 @@
 ## 简介
 
-General Storage Service (GSS)，通用存储服务目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务，解决客户需要不同存储源存放私有文件的需求，并最终可演化为通用的存储服务，使应用项目无需关注具体文件存储的复杂操作，而使用统一接口操作。
+General Storage Service (GSS)，通用存储服务，该项目的目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务，解决客户需要不同存储源存放私有文件的需求。GSS最终可演化为通用的存储服务，使应用项目无需关注具体文件存储服务的访问实现，而使用统一接口进行操作。
 
 ## 需求
 
@@ -8,23 +8,24 @@ General Storage Service (GSS)，通用存储服务目的在于实现一个可使
 * 提供文件的历史版本存储管理（待定）；
 * 同一个应用使用命名空间管理不同类型的存储仓库实例，每个命名空间可独立配置云存储参数；
 * 文件应用端统一上传，再根据配置分发至相应云存储空间；
-* 客户端请求资源时，由GSI处理权限审查及生成安全链接；
+* 客户端请求资源时，由GSS审查权限，并生成指向云存储服务的安全URL；
 
 ## 名词词典
 
 | Word | Explanation |
 |------|-------------|
 | GSS | 通用存储接口（本服务） |
-| CSP, Provider | Cloud Storage Provider文件存储服务提供商，简称Provider |
-| namespace | 存储资源命名空间，在应用中不同用途使用不同的Provider及其子资源（bucket） |
-| bucket | Provider服务的仓库，若该Provider不提供仓库，则默认为`default` |
+| CSP, provider | Cloud Storage Provider文件存储服务提供商，简称provider |
+| client | 使用GSS应用服务，这里作为GSS API的客户端 |
+| namespace | 存储资源命名空间，在应用中不同用途使用不同的provider及其子资源（bucket） |
+| bucket | provider服务的仓库，若该provider不提供仓库，则默认为`default` |
 
 ## CSP支持列表
 
 | Name | Description |
 |------|-------------|
 | AliOSS | 阿里云OSS服务 |
-| CubeFS | 现有依赖MongoDB GridFS的文件存储方式 |
+| CubeDBFS | 现有实现，依赖MongoDB GridFS的文件存储方式 |
 | AmazonS3 | Amazon云存储服务 |
 | Qiniu | 七牛云 |
 | ... | ... |
@@ -33,12 +34,20 @@ General Storage Service (GSS)，通用存储服务目的在于实现一个可使
 
 ### 服务分层
 
-* Gateway层，校验client权限，处理请求参数分发到个模块；
-* Process层
-  * `Fileinfo`模块，对数据进行预处理，计算md5 hash，获取图片元数据等，并将文件存储于本地；
-  * `Manage`模块，负责管理namespace，providers，clients；
-  * `Operation`模块，文件版本管理，检索，备份，还原等操作，拟定支持cli；
-* Proxy层，使用各个Provider对应的驱动，链接CSP服务，进行相关操作；
+* `Gateway` 层，校验client权限，处理请求参数分发到个模块；
+* `Process` 层
+  * `Fileinfo` 模块，对数据进行预处理，计算md5 hash，获取图片元数据等，并将文件存储于本地；
+  * `Manage` 模块，负责管理namespaces，providers，clients；
+  * `Operation` 模块，文件版本管理，检索，备份，还原等操作，拟定支持cli；
+* `Proxy` 层，使用各个Provider对应的驱动，链接CSP服务，进行相关操作；
+
+### 服务实现
+
+软件实现包含以下几部分
+
+* 部署在网络上的API Service，为GSS的主要部分，用来响应client的请求；
+* 一个可在API所在Server上运行的cli版本，满足快捷的运维需求；
+* Javascript SDK，方便client访问GSS API；
 
 ### URI
 
