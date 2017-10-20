@@ -4,11 +4,15 @@ General Storage Service (GSS)，通用存储服务，该项目的目的在于实
 
 ## 需求
 
-* 提供文件存储的上传、下载、访问（下载和访问操作可重定向到资源提供者）、检索、删除等基本操作；
-* 提供文件的历史版本存储管理（待定）；
-* 同一个应用使用命名空间管理不同类型的存储仓库实例，每个命名空间可独立配置云存储参数；
-* 文件应用端统一上传，再根据配置分发至相应云存储空间；
-* 客户端请求资源时，由GSS审查权限，并生成指向云存储服务的安全URL；
+* 文件存储
+  * 提供文件存储的上传、下载、访问（下载和访问操作可重定向到资源提供者）、检索、删除等基本操作；
+  * 提供文件的历史版本存储管理（待定）；
+  * 同一个应用使用命名空间管理不同类型的存储仓库实例，每个命名空间可独立配置云存储参数；
+  * 文件应用端统一上传，再根据配置分发至相应云存储空间；
+  * 客户端请求资源时，由GSS审查权限，并生成指向云存储服务的安全URL；
+* 格式转换
+  * 提供文件格式转换服务，将文档转换为PDF、图片等；
+  * 提供Email附件提取及保存服务；
 
 ## 名词词典
 
@@ -25,7 +29,7 @@ General Storage Service (GSS)，通用存储服务，该项目的目的在于实
 | Name | Description |
 |------|-------------|
 | AliOSS | 阿里云OSS服务 |
-| CubeDBFS | 现有实现，依赖MongoDB GridFS的文件存储方式 |
+| CubeFS | 现有依赖MongoDB GridFS的文件存储方式 |
 | AmazonS3 | Amazon云存储服务 |
 | Qiniu | 七牛云 |
 | ... | ... |
@@ -35,18 +39,21 @@ General Storage Service (GSS)，通用存储服务，该项目的目的在于实
 ### 服务分层
 
 * `Gateway` 层，校验client权限，处理请求参数分发到个模块；
-* `Process` 层
-  * `Fileinfo` 模块，对数据进行预处理，计算md5 hash，获取图片元数据等，并将文件存储于本地；
-  * `Manage` 模块，负责管理namespaces，providers，clients；
-  * `Operation` 模块，文件版本管理，检索，备份，还原等操作，拟定支持cli；
+* `Process` 层，提供文件数据处理、数据格式转换相关操作
+  * `Manage` 层，负责管理namespaces，providers，clients，files；
+  * `FileInfo` 模块，对数据进行预处理，计算md5 hash，获取图片元数据等，并将文件存储于本地；
+  * `Transform` 模块，对文档格式进行转换，如.doc转换.pdf；
+  * `EmailExtract` 模块，对email进行分析，提取其中的附件并存储；
 * `Proxy` 层，使用各个Provider对应的驱动，链接CSP服务，进行相关操作；
+* `Operation` 服务，文件版本管理，检索，备份，还原等操作，拟定支持cli；
+* `Notification` 服务，提供已订阅的异步文档处理结果的通知服务；
 
 ### 服务实现
 
 软件实现包含以下几部分
 
 * 部署在网络上的API Service，为GSS的主要部分，用来响应client的请求；
-* 一个可在API所在Server上运行的cli版本，满足快捷的运维需求；
+* 一个可在GSS所在Server上运行的cli版本，满足快捷的运维需求；
 * Javascript SDK，方便client访问GSS API；
 
 ### URI
@@ -68,6 +75,25 @@ gss://<server>/<namespace>/<file.fileId>.<file.extension>[?ver=<file.version>]
 }
 ```
 
+### 订阅服务
+
+订阅服务用于耗时较长的异步操作（如文档转换）的结果通知，或者其他client的操作通知
+
+**全局订阅**：
+
+client在使用订阅服务之前，需要配置callback URL。全局订阅中，可设置该操作申请者者本身是否被通知；
+
+**单条订阅**：
+
+在单次操作中，可只订阅该操作的结果，并可配置独立的callback URL
+
+**订阅类型**：
+
+| Subscription Type | Description |
+| ----------------- | ----------- |
+| file-transform | 文档转换结果（当使用异步方式时） |
+| file-operation | 文件操作（上传、修改、删除、访问） |
+| email-attatchment | 邮件附件解析成功 |
 
 ## API文档
 
@@ -83,13 +109,95 @@ GSS使用RESTful API提供服务
 
 ### API列表
 
-#### > GET /namespaces
+#### 基础数据操作
 
-#### > POST /files/:namespace
+`GET /providers`
+
+获取可用的CSP列表
+
+`POST /providers`
+
+新增provider实例
+
+`PUT /providers/:providerId`
+
+更新provider
+
+`DELETE /providers/:providerId`
+
+删除provider
+
+`GET /namespaces`
+
+获取可用命名空间列表
+
+`POST /namespaces`
+
+创建命名空间
+
+`PUT /namespaces/:namespaceId`
+
+更新命名空间
+
+`DELETE /namespaces/:namespaceId`
+
+删除命名空间
+
+`POST /files/:namespace`
+
+#### 文件操作
 
 上传文件
 
-#### > DELETE /files/:namespace/:fileId
+`GET /files/:namespace/:fileId`
+
+获取文件
+
+RESPONSE: bin data 
+
+`GET /files/:namespace/:fileId/schema`
+
+获取文件元信息
+
+RESPONSE: JSON
+
+`GET /files/:namespace/:fileId/link`
+
+获取文件访问地址
+
+RESPONSE: URL
+
+`GET /files/:namespace/:fileId/link?type=download&filename=<filename>`
+
+获取文件下载地址
+
+RESPONSE: URL
+
+`DELETE /files/:namespace/:fileId`
+
+删除文件
+
+`DELETE /files/:namespace/:fileId`
+
+删除文件
+
+`POST /files/:namespace/:fileId/transform/:type`
+
+文档格式转换
+
+#### 订阅服务
+
+`GET /notification`
+
+获取当前订阅消息
+
+`POST /notification/subscribe`
+
+订阅消息
+
+`POST /notification/unsubscribe`
+
+取消订阅
 
 ...
 
@@ -163,6 +271,7 @@ GSS使用Mongodb作为主要数据库，并可使用Redis作为缓存服务
   _id: <ObjectId>,
   clientId: <string>,
   secretKey: <string>,
+  callbackUrl: <string>,
   rights: {    // 权限配置
     manageNamespace: <bool>,
     namespaces: {
