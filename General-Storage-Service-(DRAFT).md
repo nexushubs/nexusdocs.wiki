@@ -1,10 +1,10 @@
 ## 简介
 
-General Storage Service (GSS)，通用存储服务目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务。
+General Storage Service (GSS)，通用存储服务目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务，解决客户需要不同存储源存放私有文件的需求，并最终可演化为通用的存储服务，使应用项目无需关注具体文件存储的复杂操作，而使用统一接口操作。
 
 ## 需求
 
-* 提供文件存储的上传、下载、删除、访问（可重定向到资源提供者）、检索等基本操作；
+* 提供文件存储的上传、下载、访问（下载和访问操作可重定向到资源提供者）、检索、删除等基本操作；
 * 提供文件的历史版本存储管理（待定）；
 * 同一个应用使用命名空间管理不同类型的存储仓库实例，每个命名空间可独立配置云存储参数；
 * 文件应用端统一上传，再根据配置分发至相应云存储空间；
@@ -15,7 +15,7 @@ General Storage Service (GSS)，通用存储服务目的在于实现一个可使
 | Word | Explanation |
 |------|-------------|
 | GSS | 通用存储接口（本服务） |
-| CSP, Provider | Cloud Storage Provider云服务提供商，简称Provider |
+| CSP, Provider | Cloud Storage Provider文件存储服务提供商，简称Provider |
 | namespace | 存储资源命名空间，在应用中不同用途使用不同的Provider及其子资源（bucket） |
 | bucket | Provider服务的仓库，若该Provider不提供仓库，则默认为`default` |
 
@@ -39,6 +39,52 @@ General Storage Service (GSS)，通用存储服务目的在于实现一个可使
   * `Manage`模块，负责管理namespace，providers，clients；
   * `Operation`模块，文件版本管理，检索，备份，还原等操作，拟定支持cli；
 * Proxy层，使用各个Provider对应的驱动，链接CSP服务，进行相关操作；
+
+### URI
+
+文件资源在应用内部可使用URI来定位，格式如下：
+
+gss://<server>/<namespace>/<file.fileId>.<file.extension>[?ver=<file.version>]
+（其中ver参数为可选，若没有则指定isCurrent字段的版本）
+
+或使用对象：
+
+```javascript
+{
+  namespace: <string>,
+  fileId: <ObjectId>,
+  ver: <num>,  //可选
+}
+```
+
+
+## API文档
+
+### 接口样式
+
+GSS使用RESTful API提供服务
+
+```
+[POST|PUT|GET|DELETE] https://<gss-server>/api/<module>/<path>?e=<timestamp>&token=<token>
+```
+
+以下文档URL路径以`/api`之后为例展示，并且省略url参数e、token
+
+### API列表
+
+#### > GET /namespaces
+
+#### > POST /files/:namespace
+
+上传文件
+
+#### > DELETE /files/:namespace/:fileId
+
+...
+
+## 数据库设计
+
+GSS使用Mongodb作为主要数据库，并可使用Redis作为缓存服务
 
 ### 数据词典
 
