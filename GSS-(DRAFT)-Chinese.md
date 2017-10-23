@@ -1,4 +1,8 @@
-中文 | [English](GSS-(DRAFT))
+[English](GSS-(DRAFT)) | 中文
+
+## 简介
+
+General Storage Service (GSS)，通用存储服务，该项目的目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务，解决客户需要不同存储源存放私有文件的需求。GSS最终可演化为通用的存储服务，使应用项目无需关注具体文件存储服务的访问实现，而使用统一接口进行操作。
 
 ## 目录
 
@@ -16,21 +20,16 @@
   * [接口样式](#接口样式)
   * [API列表](#api列表)
 * [数据库设计](#数据库设计)
-  
-
-## 简介
-
-General Storage Service (GSS)，通用存储服务，该项目的目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务，解决客户需要不同存储源存放私有文件的需求。GSS最终可演化为通用的存储服务，使应用项目无需关注具体文件存储服务的访问实现，而使用统一接口进行操作。
 
 ## 名词词典
 
 | Word | Explanation |
 |------|-------------|
 | GSS | 通用存储接口（本服务） |
-| CSP, provider | Cloud Storage Provider文件存储服务提供商，简称provider |
-| client | 使用GSS应用服务，这里作为GSS API的客户端 |
-| namespace | 存储资源命名空间，在应用中不同用途使用不同的provider及其子资源（bucket） |
+| CSP, provider | Cloud Storage Provider 文件存储服务提供商，简称 provider，请参考 [受支持的 provider](#csp支持列表) |
+| [client](#应用实例（client）) | 使用 GSS 应用服务，这里作为 GSS API 的客户端 |
 | bucket | provider 服务的仓库，若该 provider 不提供仓库，则默认为`default` |
+| [namespace](#命名空间（namespace）) | 存储资源命名空间，在应用中不同用途使用不同的provider及其子资源（bucket） |
 | file | 文件数据的存储对象，包含其相关的元信息 |
 
 ## 需求
@@ -100,15 +99,14 @@ gss://<gss-server>/<namespace>/[path]/<file.fileId>.<file.extension>[?ver=<file.
 ## 服务架构
 
 * `Gateway` 层，校验client权限，处理请求参数分发到个模块；
-* `Process` 层，提供文件数据处理、数据格式转换相关操作
-  * `Manage` 层，提供资源、权限管理 namespaces，providers，clients，acl；
+* `Processers` 层，提供文件数据处理、数据格式转换相关操作
+  * `Manager` 层，提供资源、权限管理 namespaces，providers，clients，acl；
   * `FileInfo` 模块，对文件进行预处理，计算md5 hash，获取图片元数据等，并将文件存储于本地；
-  * `Transform` 模块，对文档格式进行转换，如 `.doc` 转换 `.pdf`；
+  * `Transformer` 模块，对文档格式进行转换，如 `.doc` 转换 `.pdf`；
   * `Parser` 模块，对 email 进行分析，提取其中的附件并存储；
   * `Commander` 模块，对文件进行批量备份、还原操作；
 * `Proxy` 层，使用各个 provider 对应的驱动，链接CSP服务，进行相关操作；
-* `TaskQueue` 服务，提供各服务、模块操作的队列；
-* `Notification` 服务，提供已订阅的异步文档处理结果的通知服务；
+* `TaskRunner` 服务，提供各服务、模块操作的队列，并在执行完毕时通知已订阅该操作的 client；
 
 ## 软件实现
 
@@ -136,9 +134,10 @@ client 在使用订阅服务之前，需要配置 callback URL。全局订阅中
 
 | Subscription Type | Description |
 | ----------------- | ----------- |
-| file-transform | 文档转换结果（当使用异步方式时） |
-| file-operation | 文件操作（上传、修改、删除、访问） |
-| email-attatchment | 邮件附件解析成功 |
+| `file-operation` | 文件操作（上传、修改、删除、访问） |
+| `file-transform` | 文档转换结果（当使用异步方式时） |
+| `file-command` | 文件归档，复制，快照，恢复 |
+| `email-attatchment` | 邮件附件解析成功 |
 
 ### 访问控制(ACL)
 
@@ -147,7 +146,7 @@ client 在使用订阅服务之前，需要配置 callback URL。全局订阅中
 最终 ACL 的应用策略如下：
 
 * 遵循“配置即可用”原则，即配置了该权限则可访问，若配置为不可访问或未配置则不可访问；
-* 配置优先级：带有通配符的 namespace < 基于 namespace < 基于 file；
+* 配置优先级：带有通配符的 namespace ← 指定的 namespace ← 基于 file；
 
 参考：[API: ACL操作](#acl操作), [DB Collection gss.clients.acl](#collection-gssclientsacl)
 

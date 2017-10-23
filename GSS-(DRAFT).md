@@ -1,92 +1,92 @@
-[中文](GSS-(DRAFT)-Chinese) | English
+English | [简体中文](GSS-(DRAFT)-Chinese)
 
-## 目录
+GSS, which is short for **General Storage Service**, designed for applications to use multiple cloud storage engine in single API, switching one to another without worrying about different SDK boundaries. GSS is first developed for our internal system, bridging several deployments of one applications for different customer, who requied to use different cloud storage engine, even in the same application. We want to share it for the internet as someone would come accross the same problem, finally we can control storage engines in one kick.
 
-* [名词词典](#名词词典)
-* [需求](#需求)
-* [名词解释](#名词解释)
-* [服务架构](#服务架构)
-* [软件实现](#软件实现)
-* [软件特性](#软件特性)
-  * [订阅服务](#订阅服务)
-  * [访问控制(ACL)](#访问控制acl)
-  * [快照(snapshot)](#快照snapshot)
-  * [CSP支持列表](#csp支持列表)
+## Table of Contents
+
+* [Vocabulary](#vocabulary)
+* [Feature Needed](#feature-needed)
+* [Definations](#definations)
+* [Server Infrastructure](#server-infrastructure)
+* [Software Implementation](#software-implementation)
+* [Features](#features)
+  * [Subscription Service](#subscription-service)
+  * [Access Control List(ACL)](#access-control-list-acl)
+  * [Snapshots](#snapshots)
+  * [Cross Namespace Operations](#cross-namespace-operations)
+  * [CSP Supporting List](#csp-supporting-list)
 * [API](#API)
-  * [接口样式](#接口样式)
-  * [API列表](#api列表)
-* [数据库设计](#数据库设计)
-  
+  * [Protocol](#Protocol)
+  * [API Function List](#api-function-list)
+* [Database Design](#database-design)
 
-## 简介
-
-General Storage Service (GSS)，通用存储服务，该项目的目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务，解决客户需要不同存储源存放私有文件的需求。GSS最终可演化为通用的存储服务，使应用项目无需关注具体文件存储服务的访问实现，而使用统一接口进行操作。
-
-## 名词词典
+## Vocabulary
 
 | Word | Explanation |
 |------|-------------|
-| GSS | 通用存储接口（本服务） |
-| CSP, provider | Cloud Storage Provider文件存储服务提供商，简称provider |
-| [client](#应用实例（client）) | 使用GSS应用服务，这里作为GSS API的客户端，请参考 [受支持的 provider](#csp支持列表) |
-| [namespace](#命名空间（namespace）) | 存储资源命名空间，在应用中不同用途使用不同的provider及其子资源（bucket） |
-| bucket | provider 服务的仓库，若该 provider 不提供仓库，则默认为`default` |
-| file | 文件数据的存储对象，包含其相关的元信息 |
+| GSS | General Storage Service (this software) |
+| CSP, provider | Cloud Storage Provider, as existing PAAS file/object storage engine, see [Supported Providers](#csp-supporting-list) |
+| Client | The application using GSS API |
+| Bucket | The as called storage unit for most storage engine |
+| Namespace | The separation unit, used to store a bunch of files in the specified provider & bucket |
+| File | Binary file data, and its extra meta information |
 
-## 需求
+## Features Needed
 
-* 文件存储
-  * 提供文件存储的上传、下载、访问（下载和访问操作可重定向到provider）、检索、删除等基本操作；
-  * 提供文件的历史版本存储管理（待定）；
-  * 基于namespace管理不同类型的文件，每个命名空间可独立配置provider；
-  * 文件统一上传至GSS，再根据配置分发至相应云存储空间；
-  * 应用实例请求资源时，由GSS审查权限，并生成指向provider的安全URL；
-  * 批量上传、批量下载（zip，rar，gz）；
-  * 为namespace创建、恢复snapshot，做到任意恢复；
-  * 跨namespace操作，实现不同namespace之间文件的复制、移动操作；
-* 格式转换
-  * 提供文件格式转换服务，将文档转换为PDF、图片等；
-  * 提供Email附件提取及保存服务；
+* File storage
+  * Providing uploading, downloading, viewing, searching, deletion operation of file (downloading and viewing will be redirected to provider URI).
+  * Stores file history versions (to be done in latest future).
+  * Managing different type of files by namespaces, each namespace can be associated to its own provider and bucket.
+  * File is uploading to GSS, and then to the specified provider storage.
+  * When client is requesting an resource for, GSS checks authority, and then redirecting to safe URI.
+  * Batch upload, download (supporting .zip, .rar, .tar.gz).
+  * Creating and snapshot and later restore from it, need not worry about data loss.
+  * Copying and moving files between different namespaces.
+* File Format Utilities
+  * Providing useful file format conveting service, e.g. .doc to .pdf；
+  * Extracting attachment from a email body, useful for auto file receiving feature.
 
-## 名词解释
+## Definations
 
-### 应用实例（client）
+### Client
 
-指使用 GSS 服务的客户端程序，client 访问 GSS 服务时，必须声明其身份，GSS 将校验其身份并使用配置好的权限策略（ACL）约束其操作。
+A client is defined as the application using GSS service. 
 
-client 在访问 GSS API 时以 `clientKey` 声明其身份，并以和 `clientSecret` 进行验证。
+When a client is visiting GSS API, identifications must be provided, GSS checks with configured ACL, and limit validates whether the operation is legal.
 
-### 命名空间（namespace）
+Client identify itself by `clientKey`, and provides `clientSecret` for further authority check.
 
-命名空间使用正序（从左至右依次深入），以`.`分隔的字符串来描述存储仓库的逻辑划分，全部使用小写字母，例如：
+### Namespace
+
+GSS Namespace consists of possitive ordered (deeper to the right) space names, separated by `.`, each level of name describes logical usage of files, only lower case letters can be used. Examples:
 
 ```
 document.private, user.files, avatar
 ```
 
-命名空间可使用通配符 `*` 来描述多个实际的命名空间，但 `*` 只允许存在于最右端，而且只可出现1次。如 `user.*` 可包含 `user.avatar` 和 `user.image`。
-使用通配符时，优先级低于使用完整描述的条目。
+Wildcard `*` (asterisk) can be used as the rightmost part in a namespace, for more than one namespace share the same higher levels, and it should be used only once. For example, `user.*` may includes `user.avatar` and `user.image`. Please notice that namespace with wildcard has lower priority to the ones have none.
 
-命名空间可关联至指定 provider 的某个 bucket。
+A namespace can be associated to one bucket of a provider.
 
-以 `gss.` 开头的命名空间为保留关键字，作为系统内部资源的引用：
+Namespaces begins with `gss.` are reserved keywords, which are used for internal references.
 
 | Special Namespace | Description |
 | --------- | ----------- |
-| `gss.namespaces` | 命名空间 |
-| `gss.clients` | 应用实例管理 |
-| `gss.providers` | CSP管理 |
+| `gss.namespaces` | Exsisting namespace |
+| `gss.clients` | Client instances in the server |
+| `gss.providers` | Configured providers |
 
 ### URI
 
-文件资源在应用内部可使用URI来定位，格式如下：
+File objects can be represented by URI in GSS and clients, as the following format:
 
 ```
 gss://<gss-server>/<namespace>/[path]/<file.fileId>.<file.extension>[?ver=<file.version>]
 ```
-（其中 ver 参数为 可选 ，若没有则指定isCurrent字段的版本）
 
-或使用对象：
+(`ver` is optional, if `isCurrent` field is not set)
+
+Or as javascript object:
 
 ```javascript
 {
@@ -97,90 +97,90 @@ gss://<gss-server>/<namespace>/[path]/<file.fileId>.<file.extension>[?ver=<file.
 }
 ```
 
-## 服务架构
+## Server Infrastructure
 
-* `Gateway` 层，校验client权限，处理请求参数分发到个模块；
-* `Process` 层，提供文件数据处理、数据格式转换相关操作
-  * `Manage` 层，提供资源、权限管理 namespaces，providers，clients，acl；
-  * `FileInfo` 模块，对文件进行预处理，计算md5 hash，获取图片元数据等，并将文件存储于本地；
-  * `Transform` 模块，对文档格式进行转换，如 `.doc` 转换 `.pdf`；
-  * `Parser` 模块，对 email 进行分析，提取其中的附件并存储；
-  * `Commander` 模块，对文件进行批量备份、还原操作；
-* `Proxy` 层，使用各个 provider 对应的驱动，链接CSP服务，进行相关操作；
-* `TaskQueue` 服务，提供各服务、模块操作的队列；
-* `Notification` 服务，提供已订阅的异步文档处理结果的通知服务；
+* `Gateway` module, checking authorities, proccessing parameters and forward request to the right module.
+* `Processer` module, file data processing, format transform etc.
+  * `Manager` module, managing namespaces, providers, clients, acl.
+  * `FileInfo` module, hashing file for md5, fetch meta information of images, save file in local file system.
+  * `Transformer` module, file format transform，e.g. `.doc` to `.pdf`,
+  * `Parser` module，parsing email body and extract attachment as files.
+  * `Commander` module, archive backup, restore, copy along different namespaces.
+* `Proxy` module, using provider SDK and forward operations to provider APIs.
+* `TaskRunner` module，providing task queue service for each module, and send notifications to clients subscribed to the operation.
 
-## 软件实现
+## Software Implementation
 
-软件实现包含以下几部分
+The software contains the following parts:
 
-* 部署在网络上的 API Service，为 GSS 的主要部分，用来响应 client 的请求；
-* 一个可在 GSS 所在 Server 上运行的 cli 版本，满足快捷的运维需求；
-* Javascript SDK，方便 client 访问 GSS API；
+* A API service running on internet (or the network visible for the client) as main service, respond to client requests.
+* A cli tool running on GSS server, for easier maintinance operations.
+* A javascript SDK, for friendly development process.
 
-## 软件特性
+## Features
 
-### 订阅服务
+### Subscription Service
 
-订阅服务用于耗时较长的异步操作（如文档转换）的结果通知，或者其他 client 的操作通知
+Subscription service is used for result notification of long time operations, or operations from another client which he wants to know about.
 
-**全局订阅**：
+**Global Subscription**：
 
-client 在使用订阅服务之前，需要配置 callback URL。全局订阅中，可设置该操作申请者者本身是否被通知；
+Before using subscripton service, a client need to configure callback URL, and whether to be notified by its own operations.
 
-**单条订阅**：
+**One Time Subscription**：
 
-在单次操作中，可只订阅该操作的结果，并可配置独立的 callback URL
+Callback URL can be provided for result notification when a client requests for a long time operation, the callback URL will overwrite global setting.
 
-**订阅类型**：
+**Subscription Types**：
 
-| Subscription Type | Description |
+| Operation Type | Description |
 | ----------------- | ----------- |
-| file-transform | 文档转换结果（当使用异步方式时） |
-| file-operation | 文件操作（上传、修改、删除、访问） |
-| email-attatchment | 邮件附件解析成功 |
+| `file-operation` | File upload, download, viewing |
+| `file-transform` | File transform result (when using async request) |
+| `file-command` | File archive, copy, snapshot, restore |
+| `email-attatchment` | Email attachment parsing |
 
-### 访问控制(ACL)
+### Access Control List (ACL)
 
-ACL 配置描述了 client 对应 namespace，或 file 的可进行操作的权限
+ACL describes which operation could be done when a client visiting namespace or file.
 
-最终 ACL 的应用策略如下：
+The final ACL policy:
 
-* 遵循“配置即可用”原则，即配置了该权限则可访问，若配置为不可访问或未配置则不可访问；
-* 配置优先级：带有通配符的 namespace < 基于 namespace < 基于 file；
+* Follows "authorized as configured" principle, a client has right to visit the file only if the system allows it to do so.
+* Priorities: namespace with wildcard ← namespace specified ← file specified.
 
-参考：[API: ACL操作](#acl操作), [DB Collection gss.clients.acl](#collection-gssclientsacl)
+See：[API: ACL Operations](#acl-operations), [DB Collection gss.clients.acl](#collection-gssclientsacl)
 
-### 快照(snapshot)
+### Snapshots
 
-可为 namespace 创建当前状态的快照，将当前全部文件及其关联的信息保存，以便于稍后进行还原操作
+Take a snapshot for a namespace, so all the file informations is saved, the snapshot can be restored later if needed.
 
-快照还原操作将自动进行还原前快照的创建，以免误操作造成文件丢失。
+A snapshot is automatically taken before a restore operation, to avoid data loss.
 
-用户也可从快照批量备份（打包下载）
+A snapshot can be downloaded as archive.
 
-### 跨命名空间操作
+### Cross Namespace Operations
 
-跨命名空间操作实现不同 namespace 之间文件的复制、移动，或整体镜像
+Cross namespace operationg allows copy, move, or even totally mirror between different namespaces.
 
-参考：[API: 附加指令](#附加指令) 中的 `/command/cp`, `/command/mv` 和 `/command/mirror`
+See：[API: Additional Commands](#additional-commands): `/command/cp`, `/command/mv`, `/command/mirror`.
 
-### CSP支持列表
+### CSP Supporting List
 
 | Name | Description | SDK |
 |------|-------------|-----|
-| AliOSS | 阿里云 OSS 服务 | https://github.com/ali-sdk/ali-oss |
-| CubeFS | 现有依赖 MongoDB GridFS 的文件存储方式 | @nexushubs/cube |
-| AmazonS3 | Amazon云存储服务 | https://github.com/aws/aws-sdk-js |
-| Qiniu | 七牛云 | https://github.com/qiniu/nodejs-sdk |
-| GSSForward | 代理到另一台 GSS 服务器 |  |
+| AliOSS | Aliyun OSS | https://github.com/ali-sdk/ali-oss |
+| CubeFS | A MongoDB GridFS based file system | @nexushubs/cube |
+| AmazonS3 | Amazon S3 object storage | https://github.com/aws/aws-sdk-js |
+| Qiniu | Qiniu Cloud storage | https://github.com/qiniu/nodejs-sdk |
+| GSSForward | Proxy to another GSS server |  |
 | ... | ... | ... |
 
 ## API
 
 本部分描述 GSS RESTful API
 
-### 接口样式
+### Protocol
 
 GSS 使用 RESTful API 提供服务
 
@@ -190,7 +190,7 @@ GSS 使用 RESTful API 提供服务
 
 `OPTIONS` 请求将根据 ACL 返回可以使用何种 [HTTP动词](http://www.restapitutorial.com/lessons/httpmethods.html)
 
-### API列表
+### API Function List
 
 以下文档 URL 路径以 `/api` 之后为例展示，并且省略url参数 e, token
 
@@ -340,7 +340,7 @@ RESPONSE: URL
 
 文档格式转换
 
-#### 附加指令
+#### Additional Commands
 
 ##### POST /command/cp
 
@@ -431,7 +431,7 @@ RESPONSE: URL
 
 ...
 
-## 数据库设计
+## Database Design
 
 GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 
