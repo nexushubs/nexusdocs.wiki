@@ -1,11 +1,13 @@
+[中文](GSS-(DRAFT)-Chinese) | English
+
 ## 目录
 
 * [名词词典](#名词词典)
 * [需求](#需求)
 * [名词解释](#名词解释)
-* [服务描述](#服务描述)
-  * [服务架构](#服务架构)
-  * [软件实现](#软件实现)
+* [服务架构](#服务架构)
+* [软件实现](#软件实现)
+* [软件特性](#软件特性)
   * [订阅服务](#订阅服务)
   * [访问控制(ACL)](#访问控制acl)
   * [快照(snapshot)](#快照snapshot)
@@ -26,8 +28,8 @@ General Storage Service (GSS)，通用存储服务，该项目的目的在于实
 |------|-------------|
 | GSS | 通用存储接口（本服务） |
 | CSP, provider | Cloud Storage Provider文件存储服务提供商，简称provider |
-| client | 使用GSS应用服务，这里作为GSS API的客户端 |
-| namespace | 存储资源命名空间，在应用中不同用途使用不同的provider及其子资源（bucket） |
+| [client](#应用实例（client）) | 使用GSS应用服务，这里作为GSS API的客户端，请参考 [受支持的 provider](#csp支持列表) |
+| [namespace](#命名空间（namespace）) | 存储资源命名空间，在应用中不同用途使用不同的provider及其子资源（bucket） |
 | bucket | provider 服务的仓库，若该 provider 不提供仓库，则默认为`default` |
 | file | 文件数据的存储对象，包含其相关的元信息 |
 
@@ -95,28 +97,28 @@ gss://<gss-server>/<namespace>/[path]/<file.fileId>.<file.extension>[?ver=<file.
 }
 ```
 
-## 服务描述
-
-### 服务架构
+## 服务架构
 
 * `Gateway` 层，校验client权限，处理请求参数分发到个模块；
 * `Process` 层，提供文件数据处理、数据格式转换相关操作
-  * `Manage` 层，提供资源、权限管理 namespaces，providers，clients，files；
+  * `Manage` 层，提供资源、权限管理 namespaces，providers，clients，acl；
   * `FileInfo` 模块，对文件进行预处理，计算md5 hash，获取图片元数据等，并将文件存储于本地；
   * `Transform` 模块，对文档格式进行转换，如 `.doc` 转换 `.pdf`；
   * `Parser` 模块，对 email 进行分析，提取其中的附件并存储；
-  * `Archiver` 模块，对文件进行批量备份、还原操作；
+  * `Commander` 模块，对文件进行批量备份、还原操作；
 * `Proxy` 层，使用各个 provider 对应的驱动，链接CSP服务，进行相关操作；
-* `Operation` 服务，文件版本管理，检索，备份，还原等操作，拟定支持cli；
+* `TaskQueue` 服务，提供各服务、模块操作的队列；
 * `Notification` 服务，提供已订阅的异步文档处理结果的通知服务；
 
-### 软件实现
+## 软件实现
 
 软件实现包含以下几部分
 
 * 部署在网络上的 API Service，为 GSS 的主要部分，用来响应 client 的请求；
 * 一个可在 GSS 所在 Server 上运行的 cli 版本，满足快捷的运维需求；
 * Javascript SDK，方便 client 访问 GSS API；
+
+## 软件特性
 
 ### 订阅服务
 
@@ -140,7 +142,7 @@ client 在使用订阅服务之前，需要配置 callback URL。全局订阅中
 
 ### 访问控制(ACL)
 
-ACL 配置描述了 client 对应 namespace，或 file 的可进行操作的权限，具体权限项目可参考 [gss.clients.acl](#collection-gssclientsacl)
+ACL 配置描述了 client 对应 namespace，或 file 的可进行操作的权限
 
 最终 ACL 的应用策略如下：
 
@@ -157,15 +159,21 @@ client 在使用订阅服务之前，需要配置 callback URL。全局订阅中
 
 用户也可从快照批量备份（打包下载）
 
+### 跨命名空间操作
+
+跨命名空间操作实现不同 namespace 之间文件的复制、移动，或整体镜像
+
+参考：[API: 附加指令](#附加指令) 中的 `/command/cp`, `/command/mv` 和 `/command/mirror`
+
 ### CSP支持列表
 
 | Name | Description | SDK |
 |------|-------------|-----|
-| AliOSS | 阿里云OSS服务 | https://github.com/ali-sdk/ali-oss |
-| CubeFS | 现有依赖MongoDB GridFS的文件存储方式 | @nexushubs/cube |
+| AliOSS | 阿里云 OSS 服务 | https://github.com/ali-sdk/ali-oss |
+| CubeFS | 现有依赖 MongoDB GridFS 的文件存储方式 | @nexushubs/cube |
 | AmazonS3 | Amazon云存储服务 | https://github.com/aws/aws-sdk-js |
 | Qiniu | 七牛云 | https://github.com/qiniu/nodejs-sdk |
-| GSS-Forward | 代理到另一台GSS服务器 |  |
+| GSSForward | 代理到另一台 GSS 服务器 |  |
 | ... | ... | ... |
 
 ## API
@@ -186,7 +194,7 @@ GSS 使用 RESTful API 提供服务
 
 以下文档 URL 路径以 `/api` 之后为例展示，并且省略url参数 e, token
 
-#### 基础数据操作
+#### Provider 相关操作
 
 ##### GET /providers
 
@@ -203,6 +211,8 @@ GSS 使用 RESTful API 提供服务
 ##### DELETE /providers/:providerId
 
 删除 provider
+
+#### Namespace 相关操作
 
 ##### GET /namespaces
 
@@ -235,6 +245,8 @@ GSS 使用 RESTful API 提供服务
 ##### DELETE /namespaces/:namespaceId/snapshots/:snapshortId
 
 删除 namespace snapshot
+
+#### Clients 相关操作
 
 ##### GET /clients
 
@@ -328,13 +340,80 @@ RESPONSE: URL
 
 文档格式转换
 
-##### POST /archiver/backup
+#### 附加指令
+
+##### POST /command/cp
+
+跨 namespace 复制文件
+
+*INPUT:*
+
+```javascript
+{
+  source: {
+    namespace: <string>,
+    files: [<ObjectId>...],
+  },
+  dist: {
+    namespace: <string>,
+    path: <string>,         // Optional
+  }
+  callback: <string>     // Optional
+}
+```
+
+##### POST /command/mv
+
+跨 namespace 移动文件
+
+*INPUT:*
+
+```javascript
+{
+  source: {
+    namespace: <string>,
+    files: [<ObjectId>...],
+  },
+  dist: {
+    namespace: <string>,
+    path: <string>,         // Optional
+  }
+  callback: <string>     // Optional
+}
+```
+
+##### POST /command/mirror/:namespace1/:namespace2
+
+镜像 namespace，若 namespace2 中 已存在文件，则在操作前创建快照
+
+##### POST /command/archive/:namespace
 
 执行批量备份操作
 
-##### POST /archiver/restore
+*INPUT:*
+
+```javascript
+{
+  files: [<fileId>...],
+  path: <string>,        // Optional
+  callback: <string>     // Optional
+}
+```
+
+##### POST /command/archive/:namespace/restore
 
 执行批量恢复操作
+
+*INPUT(multipart/form-data):*
+
+```javascript
+{
+  path: <string>,        // Optional
+  archive: <file>,
+}
+```
+
+支持 `.tar.gz`, `.zip`, `.rar`
 
 #### 订阅服务
 
