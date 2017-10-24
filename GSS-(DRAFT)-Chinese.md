@@ -232,22 +232,22 @@ GSS 使用 RESTful API 提供服务
   * [DELETE /clients/:clientId](##delete-clientsclientid)
 * [ACL 相关操作](#acl-相关操作)
   * [GET /clients/:clientId/acl](#get-clientsclientidacl)
-  * [GET /clients/:clientId/acl/:namespace/:fileId?](#get-clientsclientid/aclnamespacefield)
-  * [PUT /clients/:clientId/acl/:namespace/:fileId?](#put-clientsclientid/aclnamespacefield)
-  * [DELETE /clients/:clientId/acl/:namespace/:fileId?](#delete-clientsclientId/aclnamespacefield)
+  * [GET /clients/:clientId/acl/:namespace/:fileId?](#get-clientsclientid/aclnamespacefileid)
+  * [PUT /clients/:clientId/acl/:namespace/:fileId?](#put-clientsclientid/aclnamespacefileid)
+  * [DELETE /clients/:clientId/acl/:namespace/:fileId?](#delete-clientsclientId/aclnamespacefileid)
   * [GET /namespace/:namespace/acl](#get-namespacenamespaceacl)
 * [Directory 相关操作](#directory-相关操作)
   * [GET /dir/:path](#get-dirpath)
   * [POST /dir/:path](#post-dirpath)
   * [DELETE /dir/:path](#delete-dirpath)
 * [File 相关操作](#file-相关操作)
-  * [POST /files/:namespace/](#post-filesnamespace/)
-  * [GET /files/:namespace/:fileId](#get-files/:namespacefield)
-  * [GET /files/:namespace/:fileId[?filename=<filename>]](#get-filesnamespacefieldfilenamefilename)
-  * [GET /files/:namespace/:fileId/meta](#get-filesnamespacefield/meta)
-  * [GET /files/:namespace/:fileId/link[?filename=<filename>]](#get-filesnamespacefieldlinkfilenamefilename)
-  * [DELETE /files/:namespace/:fileId](#delete-filesnamespacefield)
-  * [POST /files/:namespace/:fileId/transform/:type](#post-filesnamespacefieldtransformtype)
+  * [POST /files/:namespace/](#post-filesnamespace)
+  * [GET /files/:namespace/:fileId](#get-filesnamespacefileid)
+  * [GET /files/:namespace/:fileId[/download[:filename]]](#get-filesnamespacefileiddownloadfilename)
+  * [GET /files/:namespace/:fileId/meta](#get-filesnamespacefileid/meta)
+  * [GET /files/:namespace/:fileId/link[/download[:filename]]](#get-filesnamespacefileidlinkdownloadfilename)
+  * [DELETE /files/:namespace/:fileId](#delete-filesnamespacefileid)
+  * [POST /files/:namespace/:fileId/transform/:type](#post-filesnamespacefileidtransformtype)
 * [附加指令](#附加指令)
   * [POST /command/cp](#post-command/cp)
   * [POST /command/mv](#post-command/mv)
@@ -413,7 +413,7 @@ GSS 使用 RESTful API 提供服务
 
 上传文件
 
-##### GET /files/:namespace/:fileId?[type=download][&filename=<filename>]
+##### GET /files/:namespace/:fileId[/download[/:filename]]
 
 获取文件（用于显示或下载）
 
@@ -425,7 +425,7 @@ RESPONSE: bin data
 
 *RESPONSE:* JSON
 
-##### GET /files/:namespace/:fileId/link?[type=download][&filename=<filename>]
+##### GET /files/:namespace/:fileId/link[/download[/:filename]]
 
 获取文件显示（下载）地址
 

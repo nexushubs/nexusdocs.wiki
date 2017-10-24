@@ -235,22 +235,21 @@ The following documentation will use URI path after `/api` for short, and ignore
   * [DELETE /clients/:clientId](##delete-clientsclientid)
 * [ACL Operations](#acl-operations)
   * [GET /clients/:clientId/acl](#get-clientsclientidacl)
-  * [GET /clients/:clientId/acl/:namespace/:fileId?](#get-clientsclientid/aclnamespacefield)
-  * [PUT /clients/:clientId/acl/:namespace/:fileId?](#put-clientsclientid/aclnamespacefield)
-  * [DELETE /clients/:clientId/acl/:namespace/:fileId?](#delete-clientsclientId/aclnamespacefield)
+  * [GET /clients/:clientId/acl/:namespace/:fileId?](#get-clientsclientidaclnamespacefileid)
+  * [PUT /clients/:clientId/acl/:namespace/:fileId?](#put-clientsclientidaclnamespacefileid)
+  * [DELETE /clients/:clientId/acl/:namespace/:fileId?](#delete-clientsclientidaclnamespacefileid)
   * [GET /namespace/:namespace/acl](#get-namespacenamespaceacl)
 * [Directory Operations](#directory-operations)
   * [GET /dir/:path](#get-dirpath)
   * [POST /dir/:path](#post-dirpath)
   * [DELETE /dir/:path](#delete-dirpath)
 * [File Operation](#file-operation)
-  * [POST /files/:namespace/](#post-filesnamespace/)
-  * [GET /files/:namespace/:fileId](#get-files/:namespacefield)
-  * [GET /files/:namespace/:fileId[?filename=<filename>]](#get-filesnamespacefieldfilenamefilename)
-  * [GET /files/:namespace/:fileId/meta](#get-filesnamespacefield/meta)
-  * [GET /files/:namespace/:fileId/link[?filename=<filename>]](#get-filesnamespacefieldlinkfilenamefilename)
-  * [DELETE /files/:namespace/:fileId](#delete-filesnamespacefield)
-  * [POST /files/:namespace/:fileId/transform/:type](#post-filesnamespacefieldtransformtype)
+  * [POST /files/:namespace/](#post-filesnamespace)
+  * [GET /files/:namespace/:fileId[/download[:filename]]](#get-filesnamespacefileiddownloadfilename)
+  * [GET /files/:namespace/:fileId/meta](#get-filesnamespacefileid/meta)
+  * [GET /files/:namespace/:fileId/link[/download[:filename]]](#get-filesnamespacefileidlinkdownloadfilename)
+  * [DELETE /files/:namespace/:fileId](#delete-filesnamespacefileid)
+  * [POST /files/:namespace/:fileId/transform/:type](#post-filesnamespacefileidtransformtype)
 * [Additional Commands](#additional-commands)
   * [POST /command/cp](#post-command/cp)
   * [POST /command/mv](#post-command/mv)
@@ -420,7 +419,7 @@ Upload a new file
 
 Fetch a file
 
-##### GET /files/:namespace/:fileId[?filename=<filename>]
+##### GET /files/:namespace/:fileId[/download[/:filename]]
 
 Fetch a file for viewing or downloading.
 
@@ -432,7 +431,7 @@ Fetch file meta information.
 
 *RESPONSE:* JSON
 
-##### GET /files/:namespace/:fileId/link[?filename=<filename>]
+##### GET /files/:namespace/:fileId/link[/download[/:filename]]
 
 Get file secure link for viewing or downloading from provider.
 
