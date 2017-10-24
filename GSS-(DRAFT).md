@@ -574,14 +574,14 @@ Stores providers.
 ```javascript
 {
   _id: <ObjectId>,
-  type: <string>,          // 对应CSS提供商所列举的
+  type: <string>,          // See [CSP Supporting List](#csp-supporting-list)
   name: <string>,
   authInfo: {
     accessKey: <string>,
     acesssSecret: <string>,
-    …                      // 对应不同CSS提供商的安全访问参数
+    …                      // CSP specified parameters
   },
-  buckets: <string array>, // 列举可用的bucket
+  buckets: <string array>, // Exsisting bucket list
   dateExpire: <timestamp>,
 }
 ```
