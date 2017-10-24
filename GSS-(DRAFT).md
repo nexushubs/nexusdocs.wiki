@@ -2,13 +2,13 @@ English | [简体中文](GSS-(DRAFT)-Chinese)
 
 <img src="https://cube-site.oss-cn-beijing.aliyuncs.com/wiki/gss-logo.svg" alt="gss-logo" width="128">
 
-GSS, which is short for **General Storage Service**, is designed for applications to use multiple cloud storage engine in single API, switching one to another without worrying about different SDK boundaries. GSS is first developed for our internal system, bridging several deployments of one applications for different customers, who requied to use different cloud storage engine, even in the same application. We want to share it for the internet as someone would come accross the same problem, finally we can control storage engines in one kick.
+GSS, which is short for **General Storage Service**, is designed for applications to use multiple cloud storage engine in single API, switching one to another without worrying about different SDK boundaries. GSS is first developed for our internal system, bridging several deployments of one applications for different customers, who required to use different cloud storage engine, even in the same application. We want to share it for the internet as someone would come across the same problem, finally we can control storage engines in one kick.
 
 ## Table of Contents
 
 * [Vocabulary](#vocabulary)
 * [Feature Needed](#feature-needed)
-* [Definations](#definations)
+* [Definitions](#definitions)
 * [Server Infrastructure](#server-infrastructure)
 * [Software Implementation](#software-implementation)
 * [Features](#features)
@@ -46,10 +46,10 @@ GSS, which is short for **General Storage Service**, is designed for application
   * Creating and snapshot and later restore from it, need not worry about data loss.
   * Copying and moving files between different namespaces.
 * File Format Utilities
-  * Providing useful file format conveting service, e.g. .doc to .pdf；
+  * Providing useful file format converting service, e.g. .doc to .pdf；
   * Extracting attachment from a email body, useful for auto file receiving feature.
 
-## Definations
+## Definitions
 
 ### Client
 
@@ -61,7 +61,7 @@ Client identify itself by `clientKey`, and provides `clientSecret` for further a
 
 ### Namespace
 
-GSS Namespace consists of possitive ordered (deeper to the right) space names, separated by `.`, each level of name describes logical usage of files, only lower case letters can be used. Examples:
+GSS Namespace consists of positive ordered (deeper to the right) space names, separated by `.`, each level of name describes logical usage of files, only lower case letters can be used. Examples:
 
 ```
 document.private, user.files, avatar
@@ -75,7 +75,7 @@ Namespaces begins with `gss.` are reserved keywords, which are used for internal
 
 | Special Namespace | Description |
 | --------- | ----------- |
-| `gss.namespaces` | Exsisting namespace |
+| `gss.namespaces` | Existing namespace |
 | `gss.clients` | Client instances in the server |
 | `gss.providers` | Configured providers |
 
@@ -102,8 +102,8 @@ Or as javascript object:
 
 ## Server Infrastructure
 
-* `Gateway` module, checking authorities, proccessing parameters and forward request to the right module.
-* `Processer` module, file data processing, format transform etc.
+* `Gateway` module, checking authorities, preparing parameters and forward request to the right module.
+* `Processor` module, file data processing, format transform etc.
   * `Manager` module, managing namespaces, providers, clients, acl.
   * `FileInfo` module, hashing file for md5, fetch meta information of images, save file in local file system.
   * `Transformer` module, file format transform，e.g. `.doc` to `.pdf`,
@@ -121,7 +121,7 @@ Resource request routing diagram:
 The software contains the following parts:
 
 * A API service running on internet (or the network visible for the client) as main service, respond to client requests.
-* A cli tool running on GSS server, for easier maintinance operations.
+* A cli tool running on GSS server, for easier maintenance operations.
 * A javascript SDK, for friendly development process.
 
 ## Features
@@ -132,7 +132,7 @@ Subscription service is used for result notification of long time operations, or
 
 **Global Subscription**：
 
-Before using subscripton service, a client need to configure callback URL, and whether to be notified by its own operations.
+Before using subscription service, a client need to configure callback URL, and whether to be notified by its own operations.
 
 **One Time Subscription**：
 
@@ -145,11 +145,11 @@ Callback URL can be provided for result notification when a client requests for 
 | `file-operation` | File upload, download, viewing |
 | `file-transform` | File transform result (when using async request) |
 | `file-command` | File archive, copy, snapshot, restore |
-| `email-attatchment` | Email attachment parsing |
+| `email-attachment` | Email attachment parsing |
 
 ### Directory Browsing
 
-When a file is uploaded, directory structure is automatically generated by `path` field, you can also memually create a sub directory if neccessary.
+When a file is uploaded, directory structure is automatically generated by `path` field, you can also manually create a sub directory if necessary.
 
 | Operation | Description |
 | --------- | ----------- |
@@ -171,7 +171,7 @@ See：[API: ACL Operations](#acl-operations), [DB Collection gss.clients.acl](#c
 
 ### Snapshots
 
-Take a snapshot for a namespace, so all the file informations is saved, the snapshot can be restored later if needed.
+Take a snapshot for a namespace, so all the file information is saved, the snapshot can be restored later if needed.
 
 A snapshot is automatically taken before a restore operation, to avoid data loss.
 
@@ -179,7 +179,7 @@ A snapshot can be downloaded as archive.
 
 ### Cross Namespace Operations
 
-Cross namespace operationg allows copy, move, or even totally mirror between different namespaces.
+Cross namespace operation allows copy, move, or even totally mirror between different namespaces.
 
 See：[API: Additional Commands](#additional-commands): `/command/cp`, `/command/mv`, `/command/mirror`.
 
@@ -291,7 +291,7 @@ Add new namespace.
 
 ##### PUT /namespaces/:namespaceId
 
-Update exsisting namespace.
+Update existing namespace.
 
 ##### DELETE /namespaces/:namespaceId
 
@@ -315,7 +315,7 @@ Get snapshot file list.
 
 ##### POST /namespaces/:namespaceId/snapshots/:snapshotId/restore
 
-Restore namspace from a snapshot, this operation will automatically create a new snapshot just before it starts.
+Restore namespace from a snapshot, this operation will automatically create a new snapshot just before it starts.
 
 ##### DELETE /namespaces/:namespaceId/snapshots/:snapshotId
 
@@ -333,7 +333,7 @@ Create new client.
 
 ##### PUT /clients/:clientId
 
-Update exsiting client.
+Update existing client.
 
 ##### `DELETE /clients/:clientId`
 
@@ -347,7 +347,7 @@ Get ACL for client.
 
 ##### GET /clients/:clientId/acl/:namespace/:fileId?
 
-Get ACL for client using spesified namespace or file.
+Get ACL for client using specified namespace or file.
 
 ##### PUT /clients/:clientId/acl/:namespace/:fileId?
 
@@ -367,7 +367,7 @@ See [gss.clients.acl](#collection-gssclientsacl)
 
 ##### DELETE /clients/:clientId/acl/:namespace/:fileId?
 
-Remove all ACL strategy for specified namsepace or file.
+Remove all ACL strategy for specified namespace or file.
 
 ##### GET /namespace/:namespace/acl
 
@@ -443,13 +443,13 @@ Delete a file
 
 ##### POST /files/:namespace/:fileId/transform/:type
 
-File format convertion
+File format conversion
 
 #### Additional Commands
 
 ##### POST /command/cp
 
-Copy files accross namespaces
+Copy files across namespaces
 
 *INPUT:*
 
@@ -469,7 +469,7 @@ Copy files accross namespaces
 
 ##### POST /command/mv
 
-Move files accross namespaces
+Move files across namespaces
 
 *INPUT:*
 
@@ -578,17 +578,17 @@ Stores providers.
   name: <string>,
   authInfo: {
     accessKey: <string>,
-    acesssSecret: <string>,
+    accessSecret: <string>,
     …                      // CSP specified parameters
   },
-  buckets: <string array>, // Exsisting bucket list
+  buckets: <string array>, // Existing bucket list
   dateExpire: <timestamp>,
 }
 ```
 
 #### Collection `gss.files`
 
-Stores file objects, somes of the fields are refered to [GridFS](https://docs.mongodb.com/manual/core/gridfs/#the-files-collection)
+Stores file objects, some of the fields are referred to [GridFS](https://docs.mongodb.com/manual/core/gridfs/#the-files-collection)
 
 ```javascript
 {
@@ -639,7 +639,7 @@ Snapshot files, one document for a file.
 {
   _id: <ObjectId>,
   snapshotId: <ObjectId>,
-  <filefields...>,
+  <fileFields...>,
 }
 
 #### Collection `gss.clients`
@@ -689,7 +689,7 @@ Stores client acl for specified namespace or file.
 
 #### Collection `gss.urlcache`
 
-Stores temperary file links for viewing and downloading, can be used in Redis
+Stores temporary file links for viewing and downloading, can be used in Redis
 
 ```javascript
 {
