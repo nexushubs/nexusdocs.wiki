@@ -13,6 +13,7 @@ GSS - *General Storage Service*，通用存储服务，该项目的目的在于�
 * [软件实现](#软件实现)
 * [软件特性](#软件特性)
   * [订阅服务](#订阅服务)
+  * [目录浏览](#目录浏览)
   * [访问控制(ACL)](#访问控制acl)
   * [快照(snapshot)](#快照snapshot)
   * [CSP支持列表](#csp支持列表)
@@ -142,6 +143,17 @@ client 在使用订阅服务之前，需要配置 callback URL。全局订阅中
 | `file-transform` | 文档转换结果（当使用异步方式时） |
 | `file-command` | 文件归档，复制，快照，恢复 |
 | `email-attatchment` | 邮件附件解析成功 |
+
+### 目录浏览
+
+当文件被上传时，`path` 字段所指定的目录结构将被自动创建，你也可以手动创建一个子目录。
+
+| Operation | Description |
+| --------- | ----------- |
+| 列表 | 列出该目录下的子目录和文件 |
+| 删除 | 删除一个目录，将删除它下面的所有子目录和文件 |
+
+参考: [API: 目录操作](#目录操作)，[DB: gss.dirs](#collection-gssdirs)
 
 ### 访问控制(ACL)
 
@@ -527,6 +539,19 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
   aliases: [<string>...],
   isDelete: <bool>,
   metadata: <any>,
+}
+```
+
+#### Collection `gss.dirs`
+
+存储虚拟的目录信息.
+
+```javascript
+{
+  _id: <ObjectId>,
+  namespace: <string>,
+  path: <string>,
+  name: <string>,
 }
 ```
 
