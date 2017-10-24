@@ -237,6 +237,14 @@ GSS 使用 RESTful API 提供服务
 
 创建 namespace snapshot 项目
 
+##### GET /namespaces/:namespaceId/snapshorts/:snapshortId
+
+获取快照详情
+
+##### GET /namespaces/:namespaceId/snapshorts/:snapshortId/files
+
+获取快照文件列表
+
 ##### POST /namespaces/:namespaceId/snapshots/:snapshortId/restore
 
 从 namespace snapshot 还原全部文件，该操作将自动创建一个新的 snapshot
@@ -303,33 +311,23 @@ GSS 使用 RESTful API 提供服务
 
 上传文件
 
-##### GET /files/:namespace/:fileId
+##### GET /files/:namespace/:fileId?[type=download][&filename=<filename>]
 
-获取文件
+获取文件（用于显示或下载）
 
 RESPONSE: bin data 
 
-##### GET /files/:namespace/:fileId/schema
+##### GET /files/:namespace/:fileId/meta
 
 获取文件元信息
 
 *RESPONSE:* JSON
 
-##### GET /files/:namespace/:fileId/link
+##### GET /files/:namespace/:fileId/link?[type=download][&filename=<filename>]
 
-获取文件访问地址
-
-RESPONSE: URL
-
-##### GET /files/:namespace/:fileId/link?type=download&filename=<filename>
-
-获取文件下载地址
+获取文件显示（下载）地址
 
 RESPONSE: URL
-
-##### DELETE /files/:namespace/:fileId
-
-删除文件
 
 ##### DELETE /files/:namespace/:fileId
 

@@ -178,105 +178,113 @@ See：[API: Additional Commands](#additional-commands): `/command/cp`, `/command
 
 ## API
 
-本部分描述 GSS RESTful API
+GSS uses RESTful style API.
 
 ### Protocol
 
-GSS 使用 RESTful API 提供服务
+API url string:
 
 ```
 [POST|PUT|GET|DELETE|OPTIONS] https://<gss-server>/api/<module>/<path>?e=<timestamp>&token=<token>
 ```
 
-`OPTIONS` 请求将根据 ACL 返回可以使用何种 [HTTP动词](http://www.restapitutorial.com/lessons/httpmethods.html)
+`OPTIONS` request will get which [HTTP verb](http://www.restapitutorial.com/lessons/httpmethods.html) can be used to specified resource or operation.
 
 ### API Function List
 
-以下文档 URL 路径以 `/api` 之后为例展示，并且省略url参数 e, token
+The following documentation will use URI path after `/api` for short, and ignore URL query parameter `e` and `token`.
 
 #### Provider 相关操作
 
 ##### GET /providers
 
-获取可用的 provider 列表
+Fetch all available providers.
 
 ##### POST /providers
 
-新增 provider 实例
+Add new provider instance.
 
 ##### PUT /providers/:providerId
 
-更新 provider
+Update existing provider.
 
 ##### DELETE /providers/:providerId
 
-删除 provider
+Delete provider instance.
 
 #### Namespace 相关操作
 
 ##### GET /namespaces
 
-获取可用 namespace 列表
+Fetch all namespaces.
 
 ##### POST /namespaces
 
-创建 namespace 
+Add new namespace.
 
 ##### PUT /namespaces/:namespaceId
 
-更新 namespace 
+Update exsisting namespace.
 
 ##### DELETE /namespaces/:namespaceId
 
-删除 namespace 
+Delete namespace.
 
 ##### GET /namespaces/:namespaceId/snapshots
 
-获取可用 namespace snapshot 列表
+Get all snapshots for current namespace.
 
 ##### POST /namespaces/:namespaceId/snapshots
 
-创建 namespace snapshot 项目
+Create new snapshot for current namespace.
+
+##### GET /namespaces/:namespaceId/snapshorts/:snapshortId
+
+Get snapshot information.
+
+##### GET /namespaces/:namespaceId/snapshorts/:snapshortId/files
+
+Get snapshot file list.
 
 ##### POST /namespaces/:namespaceId/snapshots/:snapshortId/restore
 
-从 namespace snapshot 还原全部文件，该操作将自动创建一个新的 snapshot
+Restore namspace from a snapshot, this operation will automatically create a new snapshot just before it starts.
 
 ##### DELETE /namespaces/:namespaceId/snapshots/:snapshortId
 
-删除 namespace snapshot
+Delete namespace snapshot.
 
 #### Clients 相关操作
 
 ##### GET /clients
 
-获取可用 client 列表
+Get all clients.
 
 ##### POST /clients
 
-创建 client 
+Create new client.
 
 ##### PUT /clients/:clientId
 
-更新 client 
+Update exsiting client.
 
 ##### `DELETE /clients/:clientId`
 
-删除 client 
+Delete client.
 
 #### ACL操作
 
 ##### GET /clients/:clientId/acl
 
-获取 client 权限列表
+Get ACL for client.
 
 ##### GET /clients/:clientId/acl/:namespace/:fileId?
 
-获取 client 对应 namespace（或其中某个文件）的权限
+Get ACL for client using spesified namespace or file.
 
 ##### PUT /clients/:clientId/acl/:namespace/:fileId?
 
-设置 client 对应 namespace（或其中某个文件）的权限
+Set ACL for namespace or file.
 
 *INPUT:*
 
@@ -288,63 +296,57 @@ GSS 使用 RESTful API 提供服务
 [<auth-key>...]
 ```
 
-请参考 [gss.clients.acl](#collection-gssclientsacl)
+See [gss.clients.acl](#collection-gssclientsacl)
 
 ##### DELETE /clients/:clientId/acl/:namespace/:fileId?
 
-删除 client 对应 namespace（或其中某个文件）的全部权限
+Remove all ACL strategy for specified namsepace or file.
 
 ##### GET /namespace/:namespace/acl
 
-获取 namespace 对应各 client 的权限列表
+Get ACL of all clients of specified namespace
 
 #### 文件操作
 
 ##### POST /files/:namespace/
 
-上传文件
+Upload a new file
 
 ##### GET /files/:namespace/:fileId
 
-获取文件
+Fetch a file
 
-RESPONSE: bin data 
+##### GET /files/:namespace/:fileId[?filename=<filename>]
 
-##### GET /files/:namespace/:fileId/schema
+Fetch a file for viewing or downloading.
 
-获取文件元信息
+*RESPONSE:* bin data 
+
+##### GET /files/:namespace/:fileId/meta
+
+Fetch file meta information.
 
 *RESPONSE:* JSON
 
-##### GET /files/:namespace/:fileId/link
+##### GET /files/:namespace/:fileId/link[?filename=<filename>]
 
-获取文件访问地址
+Get file secure link for viewing or downloading from provider.
 
-RESPONSE: URL
-
-##### GET /files/:namespace/:fileId/link?type=download&filename=<filename>
-
-获取文件下载地址
-
-RESPONSE: URL
+*RESPONSE:* URL
 
 ##### DELETE /files/:namespace/:fileId
 
-删除文件
-
-##### DELETE /files/:namespace/:fileId
-
-删除文件
+Delete a file
 
 ##### POST /files/:namespace/:fileId/transform/:type
 
-文档格式转换
+File format convertion
 
 #### Additional Commands
 
 ##### POST /command/cp
 
-跨 namespace 复制文件
+Copy files accross namespaces
 
 *INPUT:*
 
@@ -364,7 +366,7 @@ RESPONSE: URL
 
 ##### POST /command/mv
 
-跨 namespace 移动文件
+Move files accross namespaces
 
 *INPUT:*
 
@@ -384,11 +386,13 @@ RESPONSE: URL
 
 ##### POST /command/mirror/:namespace1/:namespace2
 
-镜像 namespace，若 namespace2 中 已存在文件，则在操作前创建快照
+Copy all files from namespace1 to namespace2.
+
+**CAUTION:** this operation will clean up all files in namespace2, before that it will automatically create a snapshot if any file exists.
 
 ##### POST /command/archive/:namespace
 
-执行批量备份操作
+Archive files, and then create downloadable package for later downloading.
 
 *INPUT:*
 
@@ -399,10 +403,11 @@ RESPONSE: URL
   callback: <string>     // Optional
 }
 ```
+Support `.tar.gz`, `.zip`, `.rar` format.
 
 ##### POST /command/archive/:namespace/restore
 
-执行批量恢复操作
+Restore from a archive file.
 
 *INPUT(multipart/form-data):*
 
@@ -413,33 +418,31 @@ RESPONSE: URL
 }
 ```
 
-支持 `.tar.gz`, `.zip`, `.rar`
-
-#### 订阅服务
+#### Subscription Service
 
 ##### GET /notification
 
-获取当前订阅消息
+Get current subscriptions.
 
 ##### POST /notification/subscribe
 
-订阅消息
+Subscribe to a new operation.
 
 ##### POST /notification/unsubscribe
 
-取消订阅
+Unsubscribe to an operation.
 
 ...
 
 ## Database Design
 
-GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
+GSS uses Mongodb as main database, and Redis for cache.
 
-### 数据词典
+### Database Collections
 
 #### Collection `gss.namespaces`
 
-存储服务命名空间，用来服务不同应用模块
+Stores namespaces.
 
 ```javascript
 {
@@ -453,7 +456,7 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 
 #### Collection `gss.providers`
 
-存储CSP配置，可关联至多个命名空间
+Stores providers.
 
 ```javascript
 {
@@ -472,7 +475,7 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 
 #### Collection `gss.files`
 
-存储文件信息，设计参照了[GridFS](https://docs.mongodb.com/manual/core/gridfs/#the-files-collection)
+Stores file objects, somes of the fields are refered to [GridFS](https://docs.mongodb.com/manual/core/gridfs/#the-files-collection)
 
 ```javascript
 {
@@ -495,7 +498,7 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 
 #### Collection `gss.snapshots`
 
-文件快照
+Snapshots
 
 {
   _id: <ObjectId>,
@@ -505,7 +508,7 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 
 #### Collection `gss.snapshots.files`
 
-文件快照
+Snapshot files, one document for a file.
 
 {
   _id: <ObjectId>,
@@ -515,7 +518,7 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 
 #### Collection `gss.clients`
 
-应用配置
+Stores clients.
 
 ```javascript
 {
@@ -526,7 +529,6 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
   name: <string>,            // Optional
   description: <string>,     // Optional
   callbackUrl: <string>,
-  namespaces: [<string>...],
 }
 ```
 
@@ -534,7 +536,7 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 
 #### Collection `gss.clients.acl`
 
-应用权限配置
+Stores client acl for specified namespace or file.
 
 ```javascript
 {
@@ -546,23 +548,24 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 }
 ```
 
-*(1)* 命名空间可使用通配符`*`, `*.abc`
+References:
 
-*(2)* 不同关键字对应的操作：
+1. Wildcard are can be used, like `*`, `*.abc`.
+2. Operation keys:
 
 | Key | Action | Description|
 |----:|--------|------------|
-| M | Manage | 修改元信息、设置当前版本等操作 |
-| G | Get | 获取文件 |
-| A | Add | 上传文件（仅针对 namespace）|
-| U | Update | 上传文件（创建新版本版本）|
-| D | Delete | 删除文件 |
-| B | Backup | 批量备份（仅针对 namespace） |
-| R | Restore | 批量还原（仅针对 namespace）|
+| M | Manage | Manage file meta information, set current version |
+| G | Get | Fetch a file |
+| A | Add | Upload a file（only for namespace) |
+| U | Update | Upload a new version for a file, or replace existing one |
+| D | Delete | Remove a name |
+| B | Backup | Archive (only for namespace)  |
+| R | Restore | Restore from a archive (only for namespace) |
 
 #### Collection `gss.urlcache`
 
-存储provider访问、下载链接，可使用Redis替代
+Stores temperary file links for viewing and downloading, can be used in Redis
 
 ```javascript
 {
