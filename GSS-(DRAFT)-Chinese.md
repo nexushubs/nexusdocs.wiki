@@ -309,6 +309,42 @@ GSS 使用 RESTful API 提供服务
 
 获取 namespace 对应各 client 的权限列表
 
+#### 目录操作
+
+##### GET /dir/:path
+
+获取当前目录的子文件夹、文件列表
+
+*OUTPUT:*
+
+```javascript
+{
+  dirs: [<string>...],
+  files: [{
+    fileId: <ObjectId>,
+    name: <string>,
+    contentType: <string>,
+    size: <num>,
+  }...],
+}
+```
+
+##### POST /dir/:path
+
+在当前目录创建新目录
+
+*INPUT:*
+
+```javascript
+{
+  name: <string>,
+}
+```
+
+##### DELETE /dir/:path
+
+删除所有该目录下的子文件夹和文件.
+
 #### 文件操作
 
 ##### POST /files/:namespace/

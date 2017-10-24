@@ -2,7 +2,7 @@ English | [简体中文](GSS-(DRAFT)-Chinese)
 
 <img src="https://cube-site.oss-cn-beijing.aliyuncs.com/wiki/gss-logo.svg" alt="gss-logo" width="128">
 
-GSS, which is short for **General Storage Service**, designed for applications to use multiple cloud storage engine in single API, switching one to another without worrying about different SDK boundaries. GSS is first developed for our internal system, bridging several deployments of one applications for different customers, who requied to use different cloud storage engine, even in the same application. We want to share it for the internet as someone would come accross the same problem, finally we can control storage engines in one kick.
+GSS, which is short for **General Storage Service**, is designed for applications to use multiple cloud storage engine in single API, switching one to another without worrying about different SDK boundaries. GSS is first developed for our internal system, bridging several deployments of one applications for different customers, who requied to use different cloud storage engine, even in the same application. We want to share it for the internet as someone would come accross the same problem, finally we can control storage engines in one kick.
 
 ## Table of Contents
 
@@ -312,7 +312,43 @@ Remove all ACL strategy for specified namsepace or file.
 
 Get ACL of all clients of specified namespace
 
-#### 文件操作
+#### Directory Operation
+
+##### GET /dir/:path
+
+Get sub dirs & files in current dir. when path is missing, root directory is returned.
+
+*OUTPUT:*
+
+```javascript
+{
+  dirs: [<string>...],
+  files: [{
+    fileId: <ObjectId>,
+    name: <string>,
+    contentType: <string>,
+    size: <num>,
+  }...],
+}
+```
+
+##### POST /dir/:path
+
+Create new sub dir in current dir
+
+*INPUT:*
+
+```javascript
+{
+  name: <string>,
+}
+```
+
+##### DELETE /dir/:path
+
+Remove all sub dirs and files in a dir.
+
+#### File Operation
 
 ##### POST /files/:namespace/
 
@@ -490,7 +526,7 @@ Stores file objects, somes of the fields are refered to [GridFS](https://docs.mo
   version: <num>,
   isCurrent: <bool>,
   namespace: <string>,
-  length: <num>,
+  size: <num>,
   uploadDate: <timestamp>,
   md5: <hash>,
   path: <string>,
@@ -499,6 +535,19 @@ Stores file objects, somes of the fields are refered to [GridFS](https://docs.mo
   aliases: [<string>...],
   isDelete: <bool>,
   metadata: <any>,
+}
+```
+
+#### Collection `gss.dirs`
+
+Stores virtual path information.
+
+```javascript
+{
+  _id: <ObjectId>,
+  namespace: <string>,
+  path: <string>,
+  name: <string>,
 }
 ```
 
