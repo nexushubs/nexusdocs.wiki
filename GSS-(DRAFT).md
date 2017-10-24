@@ -212,6 +212,56 @@ API url string:
 
 The following documentation will use URI path after `/api` for short, and ignore URL query parameter `e` and `token`.
 
+* [Provider Operations](#provider-operations)
+  * [GET /providers](#get-providers)
+  * [POST /providers](#post-providers)
+  * [PUT /providers/:providerId](#put-providersproviderid)
+  * [DELETE /providers/:providerId](#delete-providersproviderid)
+* [Namespace Operations](#namespace-operations)
+  * [GET /namespaces](#get-namespaces)
+  * [POST /namespaces](#post-namespaces)
+  * [PUT /namespaces/:namespaceId](#put-namespacesnamespaceId)
+  * [DELETE /namespaces/:namespaceId](#delete-namespacesnamespaceid)
+  * [GET /namespaces/:namespaceId/snapshots](#get-namespacesnamespaceidsnapshots)
+  * [POST /namespaces/:namespaceId/snapshots](#post-namespacesnamespaceidsnapshots)
+  * [GET /namespaces/:namespaceId/snapshots/:snapshotId](#get-namespacesnamespaceidsnapshotssnapshotid)
+  * [GET /namespaces/:namespaceId/snapshots/:snapshotId/files](#get-namespacesnamespaceidsnapshotssnapshotidfiles)
+  * [POST /namespaces/:namespaceId/snapshots/:snapshotId/restore](#post-namespacesnamespaceidsnapshotssnapshotidrestore)
+  * [DELETE /namespaces/:namespaceId/snapshots/:snapshotId](#delete-namespacesnamespaceidsnapshotssnapshotid)
+* [Clients Operations](#clients-operations)
+  * [GET /clients](#get-clients)
+  * [POST /clients](#post-clients)
+  * [PUT /clients/:clientId](#put-clientsclientid)
+  * [DELETE /clients/:clientId](##delete-clientsclientid)
+* [ACL Operations](#acl-operations)
+  * [GET /clients/:clientId/acl](#get-clientsclientidacl)
+  * [GET /clients/:clientId/acl/:namespace/:fileId?](#get-clientsclientid/aclnamespacefileid)
+  * [PUT /clients/:clientId/acl/:namespace/:fileId?](#put-clientsclientid/aclnamespacefileid)
+  * [DELETE /clients/:clientId/acl/:namespace/:fileId?](#delete-clientsclientId/aclnamespacefileid)
+  * [GET /namespace/:namespace/acl](#get-namespacenamespaceacl)
+* [Directory Operations](#directory-operations)
+  * [GET /dir/:path](#get-dirpath)
+  * [POST /dir/:path](#post-dirpath)
+  * [DELETE /dir/:path](#delete-dirpath)
+* [File Operation](#file-operation)
+  * [POST /files/:namespace/](#post-filesnamespace/)
+  * [GET /files/:namespace/:fileId](#get-files/:namespacefileid)
+  * [GET /files/:namespace/:fileId[?filename=<filename>]](#get-filesnamespacefileidfilenamefilename)
+  * [GET /files/:namespace/:fileId/meta](#get-filesnamespacefileid/meta)
+  * [GET /files/:namespace/:fileId/link[?filename=<filename>]](#get-filesnamespacefileidlinkfilenamefilename)
+  * [DELETE /files/:namespace/:fileId](#delete-filesnamespacefileid)
+  * [POST /files/:namespace/:fileId/transform/:type](#post-filesnamespacefileidtransformtype)
+* [Additional Commands](#additional-commands)
+  * [POST /command/cp](#post-command/cp)
+  * [POST /command/mv](#post-command/mv)
+  * [POST /command/mirror/:namespace1/:namespace2](#post-commandmirrornamespace1namespace2)
+  * [POST /command/archive/:namespace](#post-commandarchivenamespace)
+  * [POST /command/archive/:namespace/restore](#post-commandarchivenamespace/restore)
+* [Subscription Service](#subscription-service)
+  * [GET /notification](#get-notification)
+  * [POST /notification/subscribe](#post-notificationsubscribe)
+  * [POST /notification/unsubscribe](#post-notificationunsubscribe)
+
 #### Provider Operations
 
 ##### GET /providers
@@ -256,19 +306,19 @@ Get all snapshots for current namespace.
 
 Create new snapshot for current namespace.
 
-##### GET /namespaces/:namespaceId/snapshorts/:snapshortId
+##### GET /namespaces/:namespaceId/snapshots/:snapshotId
 
 Get snapshot information.
 
-##### GET /namespaces/:namespaceId/snapshorts/:snapshortId/files
+##### GET /namespaces/:namespaceId/snapshots/:snapshotId/files
 
 Get snapshot file list.
 
-##### POST /namespaces/:namespaceId/snapshots/:snapshortId/restore
+##### POST /namespaces/:namespaceId/snapshots/:snapshotId/restore
 
 Restore namspace from a snapshot, this operation will automatically create a new snapshot just before it starts.
 
-##### DELETE /namespaces/:namespaceId/snapshots/:snapshortId
+##### DELETE /namespaces/:namespaceId/snapshots/:snapshotId
 
 Delete namespace snapshot.
 

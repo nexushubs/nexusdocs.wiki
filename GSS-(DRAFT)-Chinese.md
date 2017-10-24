@@ -164,7 +164,7 @@ client 在使用订阅服务之前，需要配置 callback URL。全局订阅中
 * 遵循“配置即可用”原则，即配置了该权限则可访问，若配置为不可访问或未配置则不可访问；
 * 配置优先级：带有通配符的 namespace ← 指定的 namespace ← 基于 file；
 
-参考：[API: ACL操作](#acl操作), [DB Collection gss.clients.acl](#collection-gssclientsacl)
+参考：[API: ACL 相关操作](#acl-相关操作), [DB Collection gss.clients.acl](#collection-gssclientsacl)
 
 ### 快照(snapshot)
 
@@ -208,6 +208,56 @@ GSS 使用 RESTful API 提供服务
 ### API列表
 
 以下文档 URL 路径以 `/api` 之后为例展示，并且省略url参数 e, token
+
+* [Provider 相关操作](#provider-相关操作)
+  * [GET /providers](#get-providers)
+  * [POST /providers](#post-providers)
+  * [PUT /providers/:providerId](#put-providersproviderid)
+  * [DELETE /providers/:providerId](#delete-providersproviderid)
+* [Namespace 相关操作](#namespace-相关操作)
+  * [GET /namespaces](#get-namespaces)
+  * [POST /namespaces](#post-namespaces)
+  * [PUT /namespaces/:namespaceId](#put-namespacesnamespaceId)
+  * [DELETE /namespaces/:namespaceId](#delete-namespacesnamespaceid)
+  * [GET /namespaces/:namespaceId/snapshots](#get-namespacesnamespaceidsnapshots)
+  * [POST /namespaces/:namespaceId/snapshots](#post-namespacesnamespaceidsnapshots)
+  * [GET /namespaces/:namespaceId/snapshots/:snapshotId](#get-namespacesnamespaceidsnapshotssnapshotid)
+  * [GET /namespaces/:namespaceId/snapshots/:snapshotId/files](#get-namespacesnamespaceidsnapshotssnapshotidfiles)
+  * [POST /namespaces/:namespaceId/snapshots/:snapshotId/restore](#post-namespacesnamespaceidsnapshotssnapshotidrestore)
+  * [DELETE /namespaces/:namespaceId/snapshots/:snapshotId](#delete-namespacesnamespaceidsnapshotssnapshotid)
+* [Clients 相关操作](#clients-相关操作)
+  * [GET /clients](#get-clients)
+  * [POST /clients](#post-clients)
+  * [PUT /clients/:clientId](#put-clientsclientid)
+  * [DELETE /clients/:clientId](##delete-clientsclientid)
+* [ACL 相关操作](#acl-相关操作)
+  * [GET /clients/:clientId/acl](#get-clientsclientidacl)
+  * [GET /clients/:clientId/acl/:namespace/:fileId?](#get-clientsclientid/aclnamespacefileid)
+  * [PUT /clients/:clientId/acl/:namespace/:fileId?](#put-clientsclientid/aclnamespacefileid)
+  * [DELETE /clients/:clientId/acl/:namespace/:fileId?](#delete-clientsclientId/aclnamespacefileid)
+  * [GET /namespace/:namespace/acl](#get-namespacenamespaceacl)
+* [Directory 相关操作](#directory-相关操作)
+  * [GET /dir/:path](#get-dirpath)
+  * [POST /dir/:path](#post-dirpath)
+  * [DELETE /dir/:path](#delete-dirpath)
+* [File 相关操作](#file-相关操作)
+  * [POST /files/:namespace/](#post-filesnamespace/)
+  * [GET /files/:namespace/:fileId](#get-files/:namespacefileid)
+  * [GET /files/:namespace/:fileId[?filename=<filename>]](#get-filesnamespacefileidfilenamefilename)
+  * [GET /files/:namespace/:fileId/meta](#get-filesnamespacefileid/meta)
+  * [GET /files/:namespace/:fileId/link[?filename=<filename>]](#get-filesnamespacefileidlinkfilenamefilename)
+  * [DELETE /files/:namespace/:fileId](#delete-filesnamespacefileid)
+  * [POST /files/:namespace/:fileId/transform/:type](#post-filesnamespacefileidtransformtype)
+* [附加指令](#附加指令)
+  * [POST /command/cp](#post-command/cp)
+  * [POST /command/mv](#post-command/mv)
+  * [POST /command/mirror/:namespace1/:namespace2](#post-commandmirrornamespace1namespace2)
+  * [POST /command/archive/:namespace](#post-commandarchivenamespace)
+  * [POST /command/archive/:namespace/restore](#post-commandarchivenamespace/restore)
+* [订阅服务](#订阅服务)
+  * [GET /notification](#get-notification)
+  * [POST /notification/subscribe](#post-notificationsubscribe)
+  * [POST /notification/unsubscribe](#post-notificationunsubscribe)
 
 #### Provider 相关操作
 
@@ -287,7 +337,7 @@ GSS 使用 RESTful API 提供服务
 
 删除 client 
 
-#### ACL操作
+#### ACL 相关操作
 
 ##### GET /clients/:clientId/acl
 
