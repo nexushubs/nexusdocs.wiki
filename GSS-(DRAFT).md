@@ -658,8 +658,6 @@ Stores clients.
 }
 ```
 
-`clientKey`,  `clientSecret` 用于验证 client 身份
-
 #### Collection `gss.clients.acl`
 
 Stores client acl for specified namespace or file.

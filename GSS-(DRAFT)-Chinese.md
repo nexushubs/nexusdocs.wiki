@@ -652,8 +652,6 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 }
 ```
 
-`clientKey`,  `clientSecret` 用于验证 client 身份
-
 #### Collection `gss.clients.acl`
 
 应用权限配置
