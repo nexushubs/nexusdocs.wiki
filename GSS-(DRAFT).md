@@ -543,6 +543,16 @@ GSS uses Mongodb as main database, and Redis for cache.
 
 ### Database Collections
 
+* [gss.namespaces](#collection-gssnamespaces)
+* [gss.providers](#collection-gssproviders)
+* [gss.files](#collection-gssfiles)
+* [gss.dirs](#collection-gssdirs)
+* [gss.snapshots](#collection-gsssnapshots)
+* [gss.snapshots.files](#collection-gsssnapshotsfiles)
+* [gss.clients](#collection-gssclients)
+* [gss.clients.acl](#collection-gssclientsacl)
+* [gss.urlcache](#collection-gssurlcache)
+
 #### Collection `gss.namespaces`
 
 Stores namespaces.

@@ -536,6 +536,16 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
 
 ### 数据词典
 
+* [gss.namespaces](#collection-gssnamespaces)
+* [gss.providers](#collection-gssproviders)
+* [gss.files](#collection-gssfiles)
+* [gss.dirs](#collection-gssdirs)
+* [gss.snapshots](#collection-gsssnapshots)
+* [gss.snapshots.files](#collection-gsssnapshotsfiles)
+* [gss.clients](#collection-gssclients)
+* [gss.clients.acl](#collection-gssclientsacl)
+* [gss.urlcache](#collection-gssurlcache)
+
 #### Collection `gss.namespaces`
 
 存储服务命名空间，用来服务不同应用模块
