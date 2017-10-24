@@ -1,8 +1,8 @@
 [English](GSS-(DRAFT)) | 中文
 
-## 简介
+<img src="https://cube-site.oss-cn-beijing.aliyuncs.com/wiki/gss-logo.svg" alt="gss-logo" width="128">
 
-General Storage Service (GSS)，通用存储服务，该项目的目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务，解决客户需要不同存储源存放私有文件的需求。GSS最终可演化为通用的存储服务，使应用项目无需关注具体文件存储服务的访问实现，而使用统一接口进行操作。
+GSS - *General Storage Service*，通用存储服务，该项目的目的在于实现一个可使用多个存储源、进行统一管理的文件存储服务，解决客户需要不同存储源存放私有文件的需求。GSS最终可演化为通用的存储服务，使应用项目无需关注具体文件存储服务的访问实现，而使用统一接口进行操作。
 
 ## 目录
 
@@ -107,6 +107,10 @@ gss://<gss-server>/<namespace>/[path]/<file.fileId>.<file.extension>[?ver=<file.
   * `Commander` 模块，对文件进行批量备份、还原操作；
 * `Proxy` 层，使用各个 provider 对应的驱动，链接CSP服务，进行相关操作；
 * `TaskRunner` 服务，提供各服务、模块操作的队列，并在执行完毕时通知已订阅该操作的 client；
+
+软件资源访问路由图示：
+
+<img src="https://cube-site.oss-cn-beijing.aliyuncs.com/wiki/gss-namespace-routing.svg" alt="gss-routing">
 
 ## 软件实现
 

@@ -1,6 +1,8 @@
 English | [简体中文](GSS-(DRAFT)-Chinese)
 
-GSS, which is short for **General Storage Service**, designed for applications to use multiple cloud storage engine in single API, switching one to another without worrying about different SDK boundaries. GSS is first developed for our internal system, bridging several deployments of one applications for different customer, who requied to use different cloud storage engine, even in the same application. We want to share it for the internet as someone would come accross the same problem, finally we can control storage engines in one kick.
+<img src="https://cube-site.oss-cn-beijing.aliyuncs.com/wiki/gss-logo.svg" alt="gss-logo" width="128">
+
+GSS, which is short for **General Storage Service**, designed for applications to use multiple cloud storage engine in single API, switching one to another without worrying about different SDK boundaries. GSS is first developed for our internal system, bridging several deployments of one applications for different customers, who requied to use different cloud storage engine, even in the same application. We want to share it for the internet as someone would come accross the same problem, finally we can control storage engines in one kick.
 
 ## Table of Contents
 
@@ -108,6 +110,10 @@ Or as javascript object:
   * `Commander` module, archive backup, restore, copy along different namespaces.
 * `Proxy` module, using provider SDK and forward operations to provider APIs.
 * `TaskRunner` module，providing task queue service for each module, and send notifications to clients subscribed to the operation.
+
+Resource request routing diagram:
+
+<img src="https://cube-site.oss-cn-beijing.aliyuncs.com/wiki/gss-namespace-routing.svg" alt="gss-routing">
 
 ## Software Implementation
 
