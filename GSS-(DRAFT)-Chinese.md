@@ -217,14 +217,14 @@ GSS 使用 RESTful API 提供服务
 * [Namespace 相关操作](#namespace-相关操作)
   * [GET /namespaces](#get-namespaces)
   * [POST /namespaces](#post-namespaces)
-  * [PUT /namespaces/:namespaceId](#put-namespacesnamespaceId)
-  * [DELETE /namespaces/:namespaceId](#delete-namespacesnamespaceid)
-  * [GET /namespaces/:namespaceId/snapshots](#get-namespacesnamespaceidsnapshots)
-  * [POST /namespaces/:namespaceId/snapshots](#post-namespacesnamespaceidsnapshots)
-  * [GET /namespaces/:namespaceId/snapshots/:snapshotId](#get-namespacesnamespaceidsnapshotssnapshotid)
-  * [GET /namespaces/:namespaceId/snapshots/:snapshotId/files](#get-namespacesnamespaceidsnapshotssnapshotidfiles)
-  * [POST /namespaces/:namespaceId/snapshots/:snapshotId/restore](#post-namespacesnamespaceidsnapshotssnapshotidrestore)
-  * [DELETE /namespaces/:namespaceId/snapshots/:snapshotId](#delete-namespacesnamespaceidsnapshotssnapshotid)
+  * [PUT /namespaces/:namespace](#put-namespacesnamespace)
+  * [DELETE /namespaces/:namespace](#delete-namespacesnamespace)
+  * [GET /namespaces/:namespace/snapshots](#get-namespacesnamespacesnapshots)
+  * [POST /namespaces/:namespace/snapshots](#post-namespacesnamespacesnapshots)
+  * [GET /namespaces/:namespace/snapshots/:snapshotId](#get-namespacesnamespacesnapshotssnapshotid)
+  * [GET /namespaces/:namespace/snapshots/:snapshotId/files](#get-namespacesnamespacesnapshotssnapshotidfiles)
+  * [POST /namespaces/:namespace/snapshots/:snapshotId/restore](#post-namespacesnamespacesnapshotssnapshotidrestore)
+  * [DELETE /namespaces/:namespace/snapshots/:snapshotId](#delete-namespacesnamespacesnapshotssnapshotid)
 * [Clients 相关操作](#clients-相关操作)
   * [GET /clients](#get-clients)
   * [POST /clients](#post-clients)
@@ -237,9 +237,9 @@ GSS 使用 RESTful API 提供服务
   * [DELETE /clients/:clientId/acl/:namespace/:fileId?](#delete-clientsclientId/aclnamespacefileid)
   * [GET /namespace/:namespace/acl](#get-namespacenamespaceacl)
 * [Directory 相关操作](#directory-相关操作)
-  * [GET /dir/:path](#get-dirpath)
-  * [POST /dir/:path](#post-dirpath)
-  * [DELETE /dir/:path](#delete-dirpath)
+  * [GET /dir/:namespace/:path](#get-dirnamespacepath)
+  * [POST /dir/:namespace/:path](#post-dirnamespacepath)
+  * [DELETE /dir/:namespace/:path](#delete-dirnamespacepath)
 * [File 相关操作](#file-相关操作)
   * [POST /files/:namespace/](#post-filesnamespace)
   * [GET /files/:namespace/:fileId](#get-filesnamespacefileid)
@@ -287,35 +287,35 @@ GSS 使用 RESTful API 提供服务
 
 创建 namespace 
 
-##### PUT /namespaces/:namespaceId
+##### PUT /namespaces/:namespace
 
 更新 namespace 
 
-##### DELETE /namespaces/:namespaceId
+##### DELETE /namespaces/:namespace
 
 删除 namespace 
 
-##### GET /namespaces/:namespaceId/snapshots
+##### GET /namespaces/:namespace/snapshots
 
 获取可用 namespace snapshot 列表
 
-##### POST /namespaces/:namespaceId/snapshots
+##### POST /namespaces/:namespace/snapshots
 
 创建 namespace snapshot 项目
 
-##### GET /namespaces/:namespaceId/snapshorts/:snapshortId
+##### GET /namespaces/:namespace/snapshots/:snapshotId
 
 获取快照详情
 
-##### GET /namespaces/:namespaceId/snapshorts/:snapshortId/files
+##### GET /namespaces/:namespace/snapshots/:snapshotId/files
 
 获取快照文件列表
 
-##### POST /namespaces/:namespaceId/snapshots/:snapshortId/restore
+##### POST /namespaces/:namespace/snapshots/:snapshotId/restore
 
 从 namespace snapshot 还原全部文件，该操作将自动创建一个新的 snapshot
 
-##### DELETE /namespaces/:namespaceId/snapshots/:snapshortId
+##### DELETE /namespaces/:namespace/snapshots/:snapshotId
 
 删除 namespace snapshot
 
@@ -373,7 +373,7 @@ GSS 使用 RESTful API 提供服务
 
 #### 目录操作
 
-##### GET /dir/:path
+##### GET /dir/:namespace/:path
 
 获取当前目录的子文件夹、文件列表
 
@@ -391,7 +391,7 @@ GSS 使用 RESTful API 提供服务
 }
 ```
 
-##### POST /dir/:path
+##### POST /dir/:namespace/:path
 
 在当前目录创建新目录
 
@@ -403,7 +403,7 @@ GSS 使用 RESTful API 提供服务
 }
 ```
 
-##### DELETE /dir/:path
+##### DELETE /dir/:namespace/:path
 
 删除所有该目录下的子文件夹和文件.
 
@@ -693,4 +693,3 @@ GSS 使用 Mongodb 作为主要数据库，并可使用 Redis 作为缓存服务
   dateExpires: <timestamp>,
 }
 ```
-

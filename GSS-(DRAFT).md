@@ -18,8 +18,8 @@ GSS, which is short for **General Storage Service**, is designed for application
   * [Snapshots](#snapshots)
   * [Cross Namespace Operations](#cross-namespace-operations)
   * [CSP Supporting List](#csp-supporting-list)
-* [API](#API)
-  * [Protocol](#Protocol)
+* [API](#api)
+  * [Protocol](#protocol)
   * [API Function List](#api-function-list)
 * [Database Design](#database-design)
 
@@ -220,14 +220,14 @@ The following documentation will use URI path after `/api` for short, and ignore
 * [Namespace Operations](#namespace-operations)
   * [GET /namespaces](#get-namespaces)
   * [POST /namespaces](#post-namespaces)
-  * [PUT /namespaces/:namespaceId](#put-namespacesnamespaceId)
-  * [DELETE /namespaces/:namespaceId](#delete-namespacesnamespaceid)
-  * [GET /namespaces/:namespaceId/snapshots](#get-namespacesnamespaceidsnapshots)
-  * [POST /namespaces/:namespaceId/snapshots](#post-namespacesnamespaceidsnapshots)
-  * [GET /namespaces/:namespaceId/snapshots/:snapshotId](#get-namespacesnamespaceidsnapshotssnapshotid)
-  * [GET /namespaces/:namespaceId/snapshots/:snapshotId/files](#get-namespacesnamespaceidsnapshotssnapshotidfiles)
-  * [POST /namespaces/:namespaceId/snapshots/:snapshotId/restore](#post-namespacesnamespaceidsnapshotssnapshotidrestore)
-  * [DELETE /namespaces/:namespaceId/snapshots/:snapshotId](#delete-namespacesnamespaceidsnapshotssnapshotid)
+  * [PUT /namespaces/:namespace](#put-namespacesnamespace)
+  * [DELETE /namespaces/:namespace](#delete-namespacesnamespace)
+  * [GET /namespaces/:namespace/snapshots](#get-namespacesnamespacesnapshots)
+  * [POST /namespaces/:namespace/snapshots](#post-namespacesnamespacesnapshots)
+  * [GET /namespaces/:namespace/snapshots/:snapshotId](#get-namespacesnamespacesnapshotssnapshotid)
+  * [GET /namespaces/:namespace/snapshots/:snapshotId/files](#get-namespacesnamespacesnapshotssnapshotidfiles)
+  * [POST /namespaces/:namespace/snapshots/:snapshotId/restore](#post-namespacesnamespacesnapshotssnapshotidrestore)
+  * [DELETE /namespaces/:namespace/snapshots/:snapshotId](#delete-namespacesnamespacesnapshotssnapshotid)
 * [Clients Operations](#clients-operations)
   * [GET /clients](#get-clients)
   * [POST /clients](#post-clients)
@@ -240,9 +240,9 @@ The following documentation will use URI path after `/api` for short, and ignore
   * [DELETE /clients/:clientId/acl/:namespace/:fileId?](#delete-clientsclientidaclnamespacefileid)
   * [GET /namespace/:namespace/acl](#get-namespacenamespaceacl)
 * [Directory Operations](#directory-operations)
-  * [GET /dir/:path](#get-dirpath)
-  * [POST /dir/:path](#post-dirpath)
-  * [DELETE /dir/:path](#delete-dirpath)
+  * [GET /dir/:namespace/:path](#get-namespacedirpath)
+  * [POST /dir/:namespace/:path](#post-namespacedirpath)
+  * [DELETE /dir/:namespace/:path](#delete-namespacedirpath)
 * [File Operation](#file-operation)
   * [POST /files/:namespace/](#post-filesnamespace)
   * [GET /files/:namespace/:fileId[/download[:filename]]](#get-filesnamespacefileiddownloadfilename)
@@ -289,35 +289,35 @@ Fetch all namespaces.
 
 Add new namespace.
 
-##### PUT /namespaces/:namespaceId
+##### PUT /namespaces/:namespace
 
 Update existing namespace.
 
-##### DELETE /namespaces/:namespaceId
+##### DELETE /namespaces/:namespace
 
 Delete namespace.
 
-##### GET /namespaces/:namespaceId/snapshots
+##### GET /namespaces/:namespace/snapshots
 
 Get all snapshots for current namespace.
 
-##### POST /namespaces/:namespaceId/snapshots
+##### POST /namespaces/:namespace/snapshots
 
 Create new snapshot for current namespace.
 
-##### GET /namespaces/:namespaceId/snapshots/:snapshotId
+##### GET /namespaces/:namespace/snapshots/:snapshotId
 
 Get snapshot information.
 
-##### GET /namespaces/:namespaceId/snapshots/:snapshotId/files
+##### GET /namespaces/:namespace/snapshots/:snapshotId/files
 
 Get snapshot file list.
 
-##### POST /namespaces/:namespaceId/snapshots/:snapshotId/restore
+##### POST /namespaces/:namespace/snapshots/:snapshotId/restore
 
 Restore namespace from a snapshot, this operation will automatically create a new snapshot just before it starts.
 
-##### DELETE /namespaces/:namespaceId/snapshots/:snapshotId
+##### DELETE /namespaces/:namespace/snapshots/:snapshotId
 
 Delete namespace snapshot.
 
@@ -375,7 +375,7 @@ Get ACL of all clients of specified namespace
 
 #### Directory Operations
 
-##### GET /dir/:path
+##### GET /dir/:namespace/:path
 
 Get sub dirs & files in current dir. when path is missing, root directory is returned.
 
@@ -393,7 +393,7 @@ Get sub dirs & files in current dir. when path is missing, root directory is ret
 }
 ```
 
-##### POST /dir/:path
+##### POST /dir/:namespace/:path
 
 Create new sub dir in current dir
 
@@ -405,7 +405,7 @@ Create new sub dir in current dir
 }
 ```
 
-##### DELETE /dir/:path
+##### DELETE /dir/:namespace/:path
 
 Remove all sub dirs and files in a dir.
 
@@ -700,4 +700,3 @@ Stores temporary file links for viewing and downloading, can be used in Redis
   dateExpires: <timestamp>,
 }
 ```
-
