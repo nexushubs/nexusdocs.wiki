@@ -1,4 +1,6 @@
-English | [简体中文](GSS-(DRAFT)-Chinese)
+English | [简体中文](NexusDocs-Chinese)
+
+Former GSS Wiki:
 
 <img src="https://cube-site.oss-cn-beijing.aliyuncs.com/wiki/gss-logo.svg" alt="gss-logo" width="128">
 
